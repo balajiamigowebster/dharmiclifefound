@@ -12,18 +12,30 @@ export default function EventPage({ onNavigate }) {
   const upcomingPosters = [
     {
       id: 1,
+      src: '/images/27thDec.jpeg',
+      title: '24th Monthly Satsang (27th December 2026)',
+      date: '2026-12-27'
+    },
+    {
+      id: 2,
+      src: '/images/12to16DEC.jpeg',
+      title: 'Manoviyal Dharmam Online Class (12th – 16th December 2026)',
+      date: '2026-12-16'
+    },
+    {
+      id: 3,
       src: '/images/upcoming-events.jpeg',
       title: '23rd Monthly Satsang (29th November 2026)',
       date: '2026-11-29'
     },
     {
-      id: 2,
+      id: 4,
       src: '/images/upcoming-2nd.webp',
       title: 'November Month Annadhanam Program (17th – 24th November 2026)',
       date: '2026-11-24'
     },
     {
-      id: 3,
+      id: 5,
       src: '/images/upcoming-3.jpeg',
       title: 'Udaliyal Dharmam Online Class (10th – 14th November 2026)',
       date: '2026-11-10'
