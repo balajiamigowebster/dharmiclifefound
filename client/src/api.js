@@ -276,7 +276,7 @@ export async function deleteAdminMessage(id) {
 // Activity Items (Sub-categories items with images and videos)
 export async function fetchActivityItems(categorySlug) {
   try {
-    const baseUrl = LIVE_BACKEND_URL || API_BASE;
+    const baseUrl = API_BASE || LIVE_BACKEND_URL;
     const url = categorySlug ? `${baseUrl}/activity-items/category/${categorySlug}` : `${baseUrl}/activity-items`;
     const res = await fetch(url);
     if (res.ok) {
@@ -422,7 +422,7 @@ export function uploadMediaSingle(file, onProgress) {
 
 export async function fetchAwardItems(awardType) {
   try {
-    const baseUrl = LIVE_BACKEND_URL || API_BASE;
+    const baseUrl = API_BASE || LIVE_BACKEND_URL;
     const url = awardType
       ? `${baseUrl}/award-items/type/${awardType}`
       : `${baseUrl}/award-items`;
@@ -529,7 +529,7 @@ export async function syncAwardItems(awardType, items) {
 
 export async function fetchTestimonialVideos(category = null) {
   try {
-    const baseUrl = LIVE_BACKEND_URL || API_BASE;
+    const baseUrl = API_BASE || LIVE_BACKEND_URL;
     const url = category
       ? `${baseUrl}/testimonial-videos?category=${encodeURIComponent(category)}`
       : `${baseUrl}/testimonial-videos`;
@@ -545,7 +545,7 @@ export async function fetchTestimonialVideos(category = null) {
 
 export async function syncTestimonialVideosTable() {
   try {
-    const baseUrl = LIVE_BACKEND_URL || API_BASE;
+    const baseUrl = API_BASE || LIVE_BACKEND_URL;
     const res = await fetch(`${baseUrl}/testimonial-videos/sync-table`);
     return await res.json();
   } catch (err) {

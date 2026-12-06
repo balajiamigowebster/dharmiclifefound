@@ -87,6 +87,19 @@ app.use((req, res, next) => {
   } else if (req.url === '/dharmiclife') {
     req.url = '/';
   }
+
+  // If cPanel Passenger is mounted at /api and strips the /api prefix before passing
+  // the request to Express, restore /api for API routes so both /api/... and stripped /... work.
+  if (
+    req.url !== '/' &&
+    !req.url.startsWith('/api/') &&
+    req.url !== '/api' &&
+    !req.url.startsWith('/uploads/') &&
+    !req.url.startsWith('/images/')
+  ) {
+    req.url = `/api${req.url.startsWith('/') ? '' : '/'}${req.url}`;
+  }
+
   next();
 });
 
@@ -94,15 +107,16 @@ app.use((req, res, next) => {
 app.use('/images', express.static(path.join(__dirname, '..', 'client', 'public', 'images')));
 
 // Serve uploaded files (images and videos) statically
+const uploadsDir = process.env.PUBLIC_UPLOADS_DIR || path.join(__dirname, 'uploads');
 const serveStaticUploads = (req, res, next) => {
   res.header('Access-Control-Allow-Origin', '*');
   res.header('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
   res.header('Access-Control-Allow-Headers', '*');
   next();
 };
-app.use('/uploads', serveStaticUploads, express.static(path.join(__dirname, 'uploads')));
-app.use('/api/uploads', serveStaticUploads, express.static(path.join(__dirname, 'uploads')));
-app.use('/dharmiclife/uploads', serveStaticUploads, express.static(path.join(__dirname, 'uploads')));
+app.use('/uploads', serveStaticUploads, express.static(uploadsDir));
+app.use('/api/uploads', serveStaticUploads, express.static(uploadsDir));
+app.use('/dharmiclife/uploads', serveStaticUploads, express.static(uploadsDir));
 
 // Media Routes (Upload & Media Management)
 app.use('/api/media', mediaRoutes);

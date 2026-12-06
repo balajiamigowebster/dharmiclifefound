@@ -1,12 +1,17 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Never rewrite /api requests to index.html (handled by cPanel Node.js backend)
+  RewriteCond %{REQUEST_URI} ^/api(/|$) [NC]
+  RewriteRule ^ - [L]
+
   # Allow all direct file and directory requests
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
   # Fallback all other routes to index.html for React SPA
+  RewriteCond %{REQUEST_URI} !^/api(/|$) [NC]
   RewriteRule . index.html [L]
 </IfModule>
 

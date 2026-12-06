@@ -41,26 +41,37 @@ class DatabaseManager {
 
   async init() {
     try {
-      // 1. Try to connect to MariaDB server
-      console.log(`[DB] Attempting to connect to MariaDB at ${DB_CONFIG.host}:${DB_CONFIG.port}...`);
-      
-      // Connect without specifying database first to ensure database exists
-      const adminConn = await mysql.createConnection({
-        host: DB_CONFIG.host,
-        port: DB_CONFIG.port,
-        user: DB_CONFIG.user,
-        password: DB_CONFIG.password
-      });
+      // 1. Try connecting directly to the configured database (required on cPanel where DB users lack global CREATE DATABASE privilege)
+      console.log(`[DB] Attempting to connect to MariaDB at ${DB_CONFIG.host}:${DB_CONFIG.port} (${DB_CONFIG.database})...`);
 
-      await adminConn.query(`CREATE DATABASE IF NOT EXISTS \`${DB_CONFIG.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`);
-      await adminConn.end();
+      try {
+        this.pool = mysql.createPool(DB_CONFIG);
+        const testConn = await this.pool.getConnection();
+        testConn.release();
+      } catch (directErr) {
+        // On local dev, create the database if it does not exist yet
+        if (directErr.code === 'ER_BAD_DB_ERROR') {
+          if (this.pool) {
+            await this.pool.end().catch(() => {});
+          }
+          const adminConn = await mysql.createConnection({
+            host: DB_CONFIG.host,
+            port: DB_CONFIG.port,
+            user: DB_CONFIG.user,
+            password: DB_CONFIG.password
+          });
+          await adminConn.query(`CREATE DATABASE IF NOT EXISTS \`${DB_CONFIG.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`);
+          await adminConn.end();
 
-      // Now create pool with database
-      this.pool = mysql.createPool(DB_CONFIG);
-      const testConn = await this.pool.getConnection();
+          this.pool = mysql.createPool(DB_CONFIG);
+          const testConn = await this.pool.getConnection();
+          testConn.release();
+        } else {
+          throw directErr;
+        }
+      }
+
       console.log('✅ [MariaDB] Successfully connected to MariaDB database:', DB_CONFIG.database);
-      testConn.release();
-
       this.isMariaDBConnected = true;
       await this.runMigrationsAndSeed();
     } catch (err) {
