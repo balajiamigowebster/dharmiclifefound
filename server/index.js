@@ -12,6 +12,7 @@ const mediaRoutes = require('./routes/mediaRoutes');
 const activityItemsRoutes = require('./routes/activityItemsRoutes');
 const awardItemsRoutes = require('./routes/awardItemsRoutes');
 const testimonialVideoRoutes = require('./routes/testimonialVideoRoutes');
+const { signJwsToken, requireAuth } = require('./middleware/authMiddleware');
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -461,9 +462,10 @@ app.post('/api/admin/login', async (req, res) => {
       const envUser = process.env.ADMIN_USERNAME || 'admin';
       const envPass = process.env.ADMIN_PASSWORD || 'admin123';
       if (inputUser === envUser && password === envPass) {
+        const token = signJwsToken({ username: envUser, role: 'admin' });
         return res.json({
           success: true,
-          token: 'admin-token-' + Date.now(),
+          token,
           user: { username: envUser, role: 'admin' },
           message: 'Admin authentication successful'
         });
@@ -485,9 +487,10 @@ app.post('/api/admin/login', async (req, res) => {
       }
     }
 
+    const token = signJwsToken({ id: admin.id, username: admin.username, role: admin.role });
     return res.json({
       success: true,
-      token: 'admin-token-' + Date.now(),
+      token,
       user: { username: admin.username, role: admin.role },
       message: 'Admin authentication successful'
     });
@@ -495,6 +498,14 @@ app.post('/api/admin/login', async (req, res) => {
     console.error('Login error:', err);
     return res.status(500).json({ success: false, error: 'Authentication failed due to server error' });
   }
+});
+
+// Verify JWS Token (No Expiry)
+app.get('/api/admin/verify', requireAuth, (req, res) => {
+  return res.json({
+    success: true,
+    user: req.user
+  });
 });
 
 // GET Homepage Content
