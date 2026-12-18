@@ -11,6 +11,12 @@ export default function EventPage({ onNavigate }) {
 
   const upcomingPosters = [
     {
+      id: 0,
+      src: '/images/udaliyal-dharmam-jan2027.jpg',
+      title: 'Udaliyal Dharmam Online Class (4th – 8th January 2027)',
+      date: '2027-01-08'
+    },
+    {
       id: 1,
       src: '/images/27thDec.jpeg',
       title: '24th Monthly Satsang (27th December 2026)',
